@@ -7,17 +7,57 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>かんたんタスク管理</h1>
-    <p class="hint">カードはドラッグで移動できます。内容はブラウザに自動保存されます。</p>
-  </header>
+  <section id="auth-screen" class="auth-screen">
+    <form id="auth-form" class="auth-card">
+      <h1>かんたんタスク管理</h1>
+      <p class="hint">ログインするか、新しく登録してください。</p>
+      <label>
+        ユーザー名
+        <input id="auth-username" type="text" name="username" autocomplete="username" required />
+      </label>
+      <label>
+        パスワード
+        <input id="auth-password" type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <p id="auth-error" class="auth-error" hidden></p>
+      <div class="auth-actions">
+        <button type="submit" id="login-btn">ログイン</button>
+        <button type="button" id="register-btn" class="secondary">新規登録</button>
+      </div>
+      <p class="auth-note">ユーザー名は半角英数字と _ 、3〜20文字。パスワードは8文字以上。</p>
+    </form>
+  </section>
 
-  <!-- 列（リスト）はJavaScriptがここに作ります -->
-  <main id="board"></main>
+  <div id="app" hidden>
+    <header>
+      <div class="header-row">
+        <h1>かんたんタスク管理</h1>
+        <div class="user-bar">
+          <span id="current-user"></span>
+          <button type="button" id="logout-btn">ログアウト</button>
+        </div>
+      </div>
+      <p class="hint">カードはドラッグで列へ移動できます。内容はサーバーに自動保存されます。</p>
+      <div class="sort-bar" role="group" aria-label="並び順">
+        <span class="sort-label">並び順</span>
+        <label class="switch">
+          <input type="checkbox" id="sort-priority" />
+          <span class="switch-ui"></span>
+          <span class="switch-text">優先度順</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="sort-due" />
+          <span class="switch-ui"></span>
+          <span class="switch-text">期限順</span>
+        </label>
+        <span class="sort-hint" id="sort-hint">ドラッグで好きな位置に置けます</span>
+      </div>
+    </header>
 
-  <!-- ドラッグ移動のための部品（SortableJS）を読み込む -->
+    <main id="board"></main>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
-  <!-- 自分で書くプログラム -->
   <script src="app.js"></script>
 </body>
 </html>
