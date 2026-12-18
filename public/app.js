@@ -16,6 +16,7 @@ const boardEl = document.getElementById("board");
 const sortPriorityEl = document.getElementById("sort-priority");
 const sortDueEl = document.getElementById("sort-due");
 const sortHintEl = document.getElementById("sort-hint");
+const toastEl = document.getElementById("toast");
 const authScreenEl = document.getElementById("auth-screen");
 const appEl = document.getElementById("app");
 const authFormEl = document.getElementById("auth-form");
@@ -466,7 +467,28 @@ function showApp(username) {
   appEl.hidden = false;
 }
 
-async function submitAuth(path) {
+let toastTimer = null;
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  // hidden 解除直後に class を付けないとトランジションが効かないため1フレーム遅らせる
+  requestAnimationFrame(() => toastEl.classList.add("show"));
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+    setTimeout(() => {
+      toastEl.hidden = true;
+    }, 250);
+  }, 2200);
+}
+
+function scrollToAppTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  appEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function submitAuth(path, successMessage) {
   showAuthError("");
   try {
     const user = await api(path, {
@@ -478,6 +500,8 @@ async function submitAuth(path) {
     });
     showApp(user.username);
     await loadBoard();
+    showToast(successMessage + "：" + user.username + " さん");
+    scrollToAppTop();
   } catch (err) {
     showAuthError(err.message || "操作に失敗しました。");
   }
@@ -485,11 +509,11 @@ async function submitAuth(path) {
 
 authFormEl.addEventListener("submit", (e) => {
   e.preventDefault();
-  submitAuth("/api/login");
+  submitAuth("/api/login", "ログインしました");
 });
 
 registerBtnEl.addEventListener("click", () => {
-  submitAuth("/api/register");
+  submitAuth("/api/register", "アカウントを作成しました");
 });
 
 logoutBtnEl.addEventListener("click", () => {
